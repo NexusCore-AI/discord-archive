@@ -56,14 +56,16 @@
       h += '</div>';
     }
     for (const a of rest) {
-      if (!a.src && (a.k === 'image' || a.k === 'video' || a.k === 'audio' || a.k === 'gif')) {
+      if (!a.src && a.fid && S.files[a.fid]) {
+        h += fileCardHtml(a, false);
+      } else if (!a.src && (a.k === 'image' || a.k === 'video' || a.k === 'audio' || a.k === 'gif')) {
         h += fileCardHtml(a, true);
       } else if (a.k === 'video' && a.src) {
         h += '<video class="att-video" controls preload="metadata" playsinline src="' + esc(a.src) + '"' + (a.w && a.h ? ' width="' + a.w + '" height="' + a.h + '"' : '') + '></video>';
       } else if (a.k === 'audio' && a.src) {
         h += '<div class="att-audio-wrap"><audio class="att-audio" controls preload="none" src="' + esc(a.src) + '"></audio></div>';
       } else {
-        h += fileCardHtml(a, false);
+        h += fileCardHtml(a, !a.fid);
       }
       if (a.tx != null) {
         h += '<pre class="txt-preview">' + esc(a.tx) + '</pre>';
