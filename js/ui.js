@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const DC = window.DC;
-  const { S, esc, escReg, $, user, initial, searchSnippet, highlight } = DC;
+  const { S, esc, escReg, $, user, avatarInner, clanTag, searchSnippet, highlight } = DC;
 
   let panelMode = null;
   let toastTimer = 0;
@@ -14,6 +14,116 @@
     t.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+  }
+
+  function mmss(sec) {
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  // ---------- text attachment modal ----------
+  function openTxtModal(aid) {
+    const a = S.txtMap.get(String(aid));
+    if (!a) { toast('Файл недоступен в архиве'); return; }
+    $('#txt-modal-name').textContent = a.n || 'файл';
+    $('#txt-modal-size').textContent = DC.fmtSize(a.s || 0);
+    const pre = $('#txt-modal-pre');
+    pre.textContent = a.tx || '';
+    pre.parentElement.scrollTop = 0;
+    const dl = $('#txt-modal-dl');
+    const url = a.fid ? S.files[a.fid] : null;
+    if (url) {
+      dl.href = url;
+      dl.setAttribute('download', a.n || 'file');
+      dl.hidden = false;
+    } else {
+      dl.hidden = true;
+    }
+    $('#txt-modal').hidden = false;
+  }
+
+  function closeTxtModal() {
+    const m = $('#txt-modal');
+    if (!m || m.hidden) return false;
+    m.hidden = true;
+    $('#txt-modal-pre').textContent = '';
+    return true;
+  }
+
+  // ---------- voice messages / audio playback ----------
+  function syncVm(vm, playing) {
+    if (!vm) return;
+    vm.classList.toggle('playing', !!playing);
+    const btn = vm.querySelector('[data-vm-play]');
+    if (!btn) return;
+    btn.innerHTML = playing ? DC.ICON.pause : DC.ICON.playSm;
+    btn.title = playing ? 'Пауза' : 'Воспроизвести';
+    btn.setAttribute('aria-label', btn.title);
+  }
+
+  function vmBars(vm, ratio) {
+    const bars = vm.querySelectorAll('.vm-wave i');
+    const r = Math.max(0, Math.min(1, isFinite(ratio) ? ratio : 0));
+    const n = Math.round(r * bars.length);
+    bars.forEach((b, i) => b.classList.toggle('on', i < n));
+    const wave = vm.querySelector('.vm-wave');
+    if (wave) wave.setAttribute('aria-valuenow', String(Math.round(r * 100)));
+  }
+
+  function onMediaPlay(e) {
+    const el = e.target;
+    if (!el || (el.tagName !== 'AUDIO' && el.tagName !== 'VIDEO')) return;
+    if (el.classList.contains('emb-gifv')) return;
+    document.querySelectorAll('audio, video').forEach(o => {
+      if (o !== el && !o.paused && !o.classList.contains('emb-gifv')) {
+        try { o.pause(); } catch (_) { /* ignore */ }
+      }
+    });
+    if (el.classList.contains('vm-audio')) syncVm(el.closest('.vm'), true);
+  }
+
+  function onMediaPause(e) {
+    const el = e.target;
+    if (el && el.classList && el.classList.contains('vm-audio')) syncVm(el.closest('.vm'), false);
+  }
+
+  function audioDuration(el) {
+    if (isFinite(el.duration) && el.duration > 0) return el.duration;
+    try {
+      if (el.seekable && el.seekable.length && isFinite(el.seekable.end(0)) && el.seekable.end(0) > 0) return el.seekable.end(0);
+    } catch (_) { /* ignore */ }
+    return NaN;
+  }
+
+  function onMediaTime(e) {
+    const el = e.target;
+    if (!el || !el.classList || !el.classList.contains('vm-audio')) return;
+    const vm = el.closest('.vm');
+    if (!vm) return;
+    const dur = audioDuration(el);
+    if (isFinite(dur) && dur > 0) vmBars(vm, el.currentTime / dur);
+  }
+
+  function onMediaMeta(e) {
+    const el = e.target;
+    if (!el || !el.classList || !el.classList.contains('vm-audio')) return;
+    const vm = el.closest('.vm');
+    if (!vm) return;
+    const dur = audioDuration(el);
+    if (isFinite(dur) && dur > 0) {
+      const d = vm.querySelector('.vm-dur');
+      if (d) d.textContent = mmss(dur);
+    }
+  }
+
+  function onMediaEnded(e) {
+    const el = e.target;
+    if (!el || !el.classList || !el.classList.contains('vm-audio')) return;
+    const vm = el.closest('.vm');
+    if (!vm) return;
+    vmBars(vm, 0);
+    syncVm(vm, false);
   }
 
   // ---------- search ----------
@@ -56,12 +166,10 @@
 
   function resItemHtml(m, terms) {
     const u = user(m.a);
-    const av = u.avatar
-      ? '<img class="res-av" src="' + esc(u.avatar) + '" alt="" loading="lazy">'
-      : '<span class="res-av av-fallback" style="background:' + u.color + '">' + esc(initial(u)) + '</span>';
+    const av = '<span class="res-av">' + avatarInner(u) + '</span>';
     return '<button class="res" data-jump="' + esc(m.id) + '">' +
       '<div class="res-top">' + av +
-      '<span class="res-name" style="color:' + u.color + '">' + esc(u.display || u.username) + '</span>' +
+      '<span class="res-name" style="color:' + u.color + '">' + esc(u.display || u.username) + '</span>' + clanTag(u) +
       '<span class="res-time">' + esc(DC.shortTs(m.ts)) + '</span></div>' +
       '<div class="res-text">' + highlight(searchSnippet(m), terms) + '</div></button>';
   }
@@ -94,14 +202,12 @@
     }
     body.innerHTML = '<div class="sp-count">Закреплено: ' + pins.length + '</div>' + pins.map(m => {
       const u = user(m.a);
-      const av = u.avatar
-        ? '<img class="res-av" src="' + esc(u.avatar) + '" alt="" loading="lazy">'
-        : '<span class="res-av av-fallback" style="background:' + u.color + '">' + esc(initial(u)) + '</span>';
+      const av = '<span class="res-av">' + avatarInner(u) + '</span>';
       const text = searchSnippet(m).replace(/\s+/g, ' ').trim();
       const cut = text.length > 600 ? text.slice(0, 600) + '…' : text;
       return '<button class="pin-item" data-jump="' + esc(m.id) + '">' +
         '<div class="pin-top">' + av +
-        '<span class="pin-name" style="color:' + u.color + '">' + esc(u.display || u.username) + '</span>' +
+        '<span class="pin-name" style="color:' + u.color + '">' + esc(u.display || u.username) + '</span>' + clanTag(u) +
         '<span class="pin-date">' + esc(DC.shortTs(m.ts)) + '</span></div>' +
         '<div class="pin-text">' + esc(cut) + '</div>' +
         '<span class="pin-open">Перейти к сообщению</span></button>';
@@ -156,13 +262,26 @@
     const it = lb.list[lb.idx];
     if (!it) return;
     const img = $('#lb-img');
-    img.src = it.src;
-    img.alt = it.name || '';
-    $('#lb-name').textContent = it.name || 'изображение';
+    const vid = $('#lb-video');
+    if (it.video) {
+      img.hidden = true;
+      img.removeAttribute('src');
+      img.alt = '';
+      vid.hidden = false;
+      if (vid.getAttribute('src') !== it.src) vid.src = it.src;
+      const p = vid.play();
+      if (p && p.catch) p.catch(() => { /* автозапуск может быть заблокирован */ });
+    } else {
+      if (vid) { vid.pause(); vid.hidden = true; vid.removeAttribute('src'); }
+      img.hidden = false;
+      img.src = it.src;
+      img.alt = it.name || '';
+    }
+    $('#lb-name').textContent = it.name || (it.video ? 'видео' : 'изображение');
     $('#lb-size').textContent = it.size ? DC.fmtSize(it.size) : '';
     const dl = $('#lb-download');
     dl.href = it.src;
-    dl.setAttribute('download', it.name || 'image');
+    dl.setAttribute('download', it.name || (it.video ? 'video.mp4' : 'image'));
     $('#lb-open').href = it.src;
     $('#lb-counter').textContent = lb.list.length > 1 ? (lb.idx + 1) + ' / ' + lb.list.length : '';
     $('#lb-prev').hidden = lb.list.length < 2;
@@ -174,6 +293,13 @@
     const img = $('#lb-img');
     img.removeAttribute('src');
     img.alt = '';
+    const vid = $('#lb-video');
+    if (vid) {
+      vid.pause();
+      vid.removeAttribute('src');
+      try { vid.load(); } catch (_) { /* ignore */ }
+      vid.hidden = true;
+    }
   }
 
   function stepLightbox(d) {
@@ -188,8 +314,8 @@
     const pop = $('#profile-pop');
     pop.innerHTML =
       '<div class="pp-banner" style="background:linear-gradient(135deg,' + u.color + ' 0%, #1e1f22 100%)"></div>' +
-      '<div class="pp-body"><div class="pp-av">' + DC.avatarInner(u) + '</div>' +
-      '<div class="pp-name">' + esc(u.display || u.username) + '</div>' +
+      '<div class="pp-body"><div class="pp-av">' + avatarInner(u) + '</div>' +
+      '<div class="pp-name">' + esc(u.display || u.username) + clanTag(u) + '</div>' +
       '<div class="pp-user">@' + esc(u.username || '') + '</div>' +
       (u.bot ? '<div class="pp-tag"><span class="msg-bot">Бот</span></div>' : '') +
       '<div class="pp-div"></div>' +
@@ -215,6 +341,7 @@
   // ---------- events ----------
   function onKey(e) {
     if (e.key === 'Escape') {
+      if (closeTxtModal()) return;
       if (!$('#lightbox').hidden) { closeLightbox(); return; }
       if (!$('#profile-pop').hidden) { closeProfile(); return; }
       if (panelMode && document.activeElement !== $('#search-input')) { closePanel(); return; }
@@ -229,6 +356,14 @@
     const t = e.target;
     if (!t || !t.closest) return;
 
+    // text attachment modal: handles its own controls
+    if (!$('#txt-modal').hidden) {
+      if (t.closest('#txt-modal-close') || t.id === 'txt-modal') { closeTxtModal(); return; }
+      if (t.closest('#txt-modal-dl')) return; // let the download link work
+      if (!t.closest('.txt-modal-box')) { closeTxtModal(); return; }
+      return;
+    }
+
     // lightbox open: handle its own controls
     if (!$('#lightbox').hidden) {
       if (t.closest('#lb-close')) { closeLightbox(); return; }
@@ -236,7 +371,7 @@
       if (t.closest('#lb-next')) { stepLightbox(1); return; }
       if (t.closest('#lb-download') || t.closest('#lb-open')) return; // let links work
       if (t.id === 'lightbox' || t.id === 'lb-stage') { closeLightbox(); return; }
-      if (t.id !== 'lb-img' && !t.closest('.lb-btn') && !t.closest('.lb-nav')) closeLightbox();
+      if (t.id !== 'lb-img' && t.id !== 'lb-video' && !t.closest('.lb-btn') && !t.closest('.lb-nav')) closeLightbox();
       return;
     }
 
@@ -245,10 +380,59 @@
     const toastEl = t.closest('[data-toast]');
     if (toastEl) { toast(toastEl.getAttribute('data-toast')); return; }
 
+    const txtToggle = t.closest('[data-txt-toggle]');
+    if (txtToggle) {
+      const card = txtToggle.closest('.att-txt');
+      if (card) {
+        const collapsed = card.classList.toggle('collapsed');
+        txtToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        const label = collapsed ? 'Развернуть текст' : 'Свернуть текст';
+        txtToggle.title = label;
+        txtToggle.setAttribute('aria-label', label);
+      }
+      return;
+    }
+
+    const txtOpen = t.closest('[data-txt-open]');
+    if (txtOpen) {
+      const card = txtOpen.closest('.att-txt');
+      if (card) openTxtModal(card.getAttribute('data-txt'));
+      return;
+    }
+
+    const vmPlay = t.closest('[data-vm-play]');
+    if (vmPlay) {
+      const vm = vmPlay.closest('.vm');
+      const au = vm && vm.querySelector('audio.vm-audio');
+      if (!au) return;
+      if (au.paused) {
+        const p = au.play();
+        if (p && p.catch) p.catch(() => { toast('Не удалось воспроизвести аудио'); syncVm(vm, false); });
+      } else {
+        au.pause();
+      }
+      return;
+    }
+
+    const vmSeek = t.closest('.vm-wave');
+    if (vmSeek) {
+      const vm = vmSeek.closest('.vm');
+      const au = vm && vm.querySelector('audio.vm-audio');
+      if (!au) return;
+      const r = vmSeek.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
+      const dur = audioDuration(au);
+      if (isFinite(dur) && dur > 0) {
+        au.currentTime = ratio * dur;
+        vmBars(vm, ratio);
+      }
+      return;
+    }
+
     const dmEl = t.closest('[data-dm]');
     if (dmEl) {
       const id = dmEl.getAttribute('data-dm');
-      if (id !== String(S.meta.peer)) toast('В архиве сохранена только переписка с ' + (user(S.meta.peer).display || 'GeimerDanikHack'));
+      if (id !== String(S.meta.peer)) toast('В архиве сохранена только переписка с ' + (user(S.meta.peer).display || 'деканат #нанарах'));
       return;
     }
 
@@ -325,6 +509,12 @@
   function boot() {
     document.addEventListener('click', handleClick);
     document.addEventListener('keydown', onKey);
+    document.addEventListener('play', onMediaPlay, true);
+    document.addEventListener('pause', onMediaPause, true);
+    document.addEventListener('timeupdate', onMediaTime, true);
+    document.addEventListener('loadedmetadata', onMediaMeta, true);
+    document.addEventListener('durationchange', onMediaMeta, true);
+    document.addEventListener('ended', onMediaEnded, true);
 
     $('#btn-pins').addEventListener('click', () => {
       if (panelMode === 'pins') { closePanel(); return; }

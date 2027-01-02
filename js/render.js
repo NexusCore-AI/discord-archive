@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const DC = window.DC;
-  const { ICON, S, esc, timeTs, fullTs, shortTs, dayTs, dayKey, fmtDur, fmtSize, user, avatarInner, initial, md, mdInline, snippet } = DC;
+  const { ICON, S, esc, timeTs, hdrTs, fullTs, shortTs, dayTs, dayKey, fmtDur, fmtSize, user, avatarInner, clanTag, initial, md, mdInline, snippet } = DC;
 
   const FILE_COLORS = { jar: '#f0b232', exe: '#5865f2', apk: '#23a55a', zip: '#f0b232', txt: '#949ba4', js: '#f0b232', ogg: '#eb6f92', mp3: '#eb6f92', wav: '#eb6f92', tar: '#eb6f92', gz: '#eb6f92', zst: '#eb6f92', xz: '#eb6f92', zxt: '#eb6f92', db: '#5865f2', html: '#eb6f92', json: '#f0b232', png: '#5865f2', jpg: '#5865f2', jpeg: '#5865f2', webp: '#5865f2', gif: '#5865f2', mp4: '#eb6f92', webm: '#eb6f92', mov: '#eb6f92', bat: '#23a55a', cmd: '#23a55a', ps1: '#5865f2', sh: '#23a55a' };
 
@@ -34,11 +34,71 @@
     const dl = url
       ? '<a class="file-btn" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" title="Скачать файл" aria-label="Скачать ' + esc(name) + '">' + ICON.download + '</a>'
       : '';
-    const sizeText = fmtSize(a.s || 0) + (unavailable ? ' · недоступно в архиве' : '') + (url ? ' · GitHub Releases' : '');
+    const sizeText = fmtSize(a.s || 0) + (unavailable ? ' · недоступно в архиве' : '');
     return '<div class="file-card' + (unavailable ? ' unavailable' : '') + '">' +
       '<div class="file-ic">' + fileIcon(extOf(name)) + '</div>' +
       '<div class="file-meta">' + nameHtml + '<span class="file-size">' + esc(sizeText) + '</span></div>' +
       (dl ? '<div class="file-actions">' + dl + '</div>' : '') + '</div>';
+  }
+
+  function textAttHtml(a) {
+    const name = a.n || 'файл';
+    const url = a.fid ? S.files[a.fid] : null;
+    S.txtMap.set(String(a.id), a);
+    return '<div class="att-txt" data-txt="' + esc(a.id) + '">' +
+      '<div class="att-txt-body"><pre>' + esc(a.tx || '') + '</pre></div>' +
+      '<div class="att-file-bar">' +
+        '<button class="att-chev" type="button" data-txt-toggle title="Свернуть текст" aria-label="Свернуть текст" aria-expanded="true">' + ICON.chevron + '</button>' +
+        '<span class="att-file-name" title="' + esc(name) + '">' + esc(name) + '</span>' +
+        '<span class="att-file-size">' + esc(fmtSize(a.s || 0)) + '</span>' +
+        '<span class="att-file-actions">' +
+          '<button class="att-icon-btn" type="button" data-txt-open title="Развернуть" aria-label="Развернуть">' + ICON.expand + '</button>' +
+          (url ? '<a class="att-icon-btn" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" download title="Скачать" aria-label="Скачать ' + esc(name) + '">' + ICON.download + '</a>' : '') +
+          '<button class="att-icon-btn" type="button" data-toast="Дополнительные действия с файлом недоступны в архиве" title="Ещё" aria-label="Ещё">' + ICON.more + '</button>' +
+        '</span>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function voiceSeed(id) {
+    let h = 2166136261;
+    const s = String(id || '');
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+
+  function voiceHtml(a) {
+    const name = a.n || 'голосовое сообщение';
+    const seed = voiceSeed(a.id);
+    let bars = '';
+    for (let i = 0; i < 32; i++) {
+      const x = Math.imul(seed ^ Math.imul(i + 1, 2654435761), 2246822519) >>> 0;
+      const hgt = 18 + ((x >>> 12) % 72);
+      bars += '<i style="height:' + hgt + '%"></i>';
+    }
+    return '<div class="vm" data-vm="' + esc(a.id) + '" title="' + esc(name) + '">' +
+      '<audio class="vm-audio" preload="auto" src="' + esc(a.src) + '"></audio>' +
+      '<button class="vm-play" type="button" data-vm-play title="Воспроизвести" aria-label="Воспроизвести">' + ICON.playSm + '</button>' +
+      '<div class="vm-wave" role="slider" aria-label="Позиция воспроизведения" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">' + bars + '</div>' +
+      '<span class="vm-dur">0:00</span>' +
+    '</div>';
+  }
+
+  function audioCardHtml(a) {
+    const name = a.n || 'аудио';
+    const url = a.fid ? S.files[a.fid] : null;
+    return '<div class="att-audio-card">' +
+      '<div class="att-audio-top">' +
+        '<span class="att-audio-ic">' + ICON.music + '</span>' +
+        '<span class="att-audio-meta"><span class="att-audio-name" title="' + esc(name) + '">' + esc(name) + '</span><span class="att-audio-size">' + esc(fmtSize(a.s || 0)) + '</span></span>' +
+        (url ? '<a class="att-icon-btn" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" download title="Скачать" aria-label="Скачать ' + esc(name) + '">' + ICON.download + '</a>' : '') +
+      '</div>' +
+      '<audio class="att-audio" controls preload="metadata" src="' + esc(a.src) + '"></audio>' +
+    '</div>';
+  }
+
+  function videoHtml(a) {
+    return '<video class="att-video" controls preload="metadata" playsinline src="' + esc(a.src) + '"' + (a.w && a.h ? ' width="' + a.w + '" height="' + a.h + '"' : '') + '></video>';
   }
 
   function attachmentsHtml(atts, m) {
@@ -51,27 +111,31 @@
       imgs.forEach(a => {
         const gi = galAdd(m.id, { src: a.src, name: a.n || 'image', size: a.s || 0 });
         const dims = (single && a.w && a.h) ? ' width="' + a.w + '" height="' + a.h + '"' : '';
-        h += '<img class="att-img" src="' + esc(a.src) + '" alt="' + esc(a.n || '') + '" loading="lazy" decoding="async" data-gal="' + esc(m.id) + '" data-gi="' + gi + '"' + dims + '>';
+        const img = '<img class="att-img" src="' + esc(a.src) + '" alt="' + esc(a.n || '') + '" loading="lazy" decoding="async" data-gal="' + esc(m.id) + '" data-gi="' + gi + '"' + dims + '>';
+        if (a.k === 'gif') h += '<span class="gif-wrap">' + img + '<span class="gif-badge">GIF</span></span>';
+        else h += img;
       });
       h += '</div>';
     }
+    let restHtml = '';
     for (const a of rest) {
-      if (!a.src && a.fid && S.files[a.fid]) {
-        h += fileCardHtml(a, false);
-      } else if (!a.src && (a.k === 'image' || a.k === 'video' || a.k === 'audio' || a.k === 'gif')) {
-        h += fileCardHtml(a, true);
-      } else if (a.k === 'video' && a.src) {
-        h += '<video class="att-video" controls preload="metadata" playsinline src="' + esc(a.src) + '"' + (a.w && a.h ? ' width="' + a.w + '" height="' + a.h + '"' : '') + '></video>';
-      } else if (a.k === 'audio' && a.src) {
-        h += '<div class="att-audio-wrap"><audio class="att-audio" controls preload="none" src="' + esc(a.src) + '"></audio></div>';
-      } else {
-        h += fileCardHtml(a, !a.fid);
-      }
       if (a.tx != null) {
-        h += '<pre class="txt-preview">' + esc(a.tx) + '</pre>';
-        if (a.txc) h += '<div class="txt-note">Показано начало файла — откройте или скачайте файл, чтобы увидеть его полностью.</div>';
+        restHtml += textAttHtml(a);
+      } else if (a.k === 'audio' && a.src && a.vm) {
+        restHtml += voiceHtml(a);
+      } else if (a.k === 'audio' && a.src) {
+        restHtml += audioCardHtml(a);
+      } else if (a.k === 'video' && a.src) {
+        restHtml += videoHtml(a);
+      } else if (!a.src && a.fid && S.files[a.fid]) {
+        restHtml += fileCardHtml(a, false);
+      } else if (!a.src && (a.k === 'image' || a.k === 'video' || a.k === 'audio' || a.k === 'gif')) {
+        restHtml += fileCardHtml(a, true);
+      } else {
+        restHtml += fileCardHtml(a, !a.fid);
       }
     }
+    if (restHtml) h += '<div class="atts">' + restHtml + '</div>';
     return h;
   }
 
@@ -107,7 +171,8 @@
     let body = '<div class="embed-inner">' + inner + '</div>';
 
     if (e.vd && e.vd.src) {
-      body += '<video class="emb-gifv" autoplay loop muted playsinline preload="metadata" src="' + esc(e.vd.src) + '"' + (e.vd.w ? ' width="' + e.vd.w + '"' : '') + (e.vd.h ? ' height="' + e.vd.h + '"' : '') + '></video>';
+      const gi = galAdd(m.id, { src: e.vd.src, name: (e.ti || 'видео') + '.mp4', size: 0, video: true });
+      body += '<video class="emb-gifv" autoplay loop muted playsinline preload="metadata" src="' + esc(e.vd.src) + '" data-gal="' + esc(m.id) + '" data-gi="' + gi + '" title="Открыть"' + (e.vd.w ? ' width="' + e.vd.w + '"' : '') + (e.vd.h ? ' height="' + e.vd.h + '"' : '') + '></video>';
     } else if (e.t === 'video' && (e.vd || (e.th && e.th.src))) {
       const href = link || (e.vd && e.vd.ru && /^https?:/i.test(e.vd.ru) ? e.vd.ru : '');
       const thumb = e.th && e.th.src ? '<img src="' + esc(e.th.src) + '" alt="" loading="lazy">' : '';
@@ -162,9 +227,7 @@
     const u = t ? user(t.a) : null;
     const sn = t ? snippet(t) : 'Исходное сообщение недоступно';
     const av = u
-      ? '<span data-uid="' + u.id + '">' + (u.avatar
-        ? '<img class="reply-av" src="' + esc(u.avatar) + '" alt="" loading="lazy">'
-        : '<span class="reply-av av-fallback" style="background:' + u.color + '">' + esc(initial(u)) + '</span>') + '</span>'
+      ? '<span class="reply-av" data-uid="' + u.id + '" role="button">' + avatarInner(u) + '</span>'
       : '';
     const name = u
       ? '<span class="reply-name" data-uid="' + u.id + '" style="color:' + u.color + '">@' + esc(u.display || u.username) + '</span>'
@@ -267,8 +330,9 @@
     if (!grouped) {
       inner += '<div class="msg-head">' +
         '<span class="msg-name" data-uid="' + u.id + '" role="button" style="color:' + u.color + '">' + esc(name) + '</span>' +
+        clanTag(u) +
         (u.bot ? '<span class="msg-bot">Бот</span>' : '') +
-        '<span class="msg-time" title="' + esc(fullTs(m.ts)) + '">' + esc(timeTs(m.ts)) + '</span>' +
+        '<span class="msg-time" title="' + esc(fullTs(m.ts)) + '">' + esc(hdrTs(m.ts)) + '</span>' +
         '</div>';
     }
     if (m.t === 23 && m.int) {
@@ -295,8 +359,7 @@
     return '<div class="welcome">' +
       '<div class="welcome-av" data-uid="' + peer.id + '" role="button" title="' + esc(name) + '">' + avatarInner(peer) + '</div>' +
       '<h1>' + esc(name) + '</h1>' +
-      '<p>Начало вашей переписки с @' + esc(name) + '.</p>' +
-      '<p class="welcome-hint">Архив Discord · ' + S.msgs.length.toLocaleString('ru-RU') + ' сообщений · нажмите на изображение, чтобы открыть его, и на имя автора — чтобы посмотреть профиль</p>' +
+      '<p>Это начало вашей переписки с @' + esc(name) + '.</p>' +
       '</div>';
   }
 
@@ -325,5 +388,5 @@
     box.innerHTML = html.join('');
   }
 
-  Object.assign(DC, { galAdd, extOf, fileIcon, fileCardHtml, attachmentsHtml, embedHtml, buttonsHtml, rxHtml, replyHtml, snapshotHtml, callHtml, sysHtml, appCmdHtml, isCompactApp, canGroup, msgHtml, welcomeHtml, renderRow, renderAll });
+  Object.assign(DC, { galAdd, extOf, fileIcon, fileCardHtml, textAttHtml, voiceHtml, audioCardHtml, videoHtml, attachmentsHtml, embedHtml, buttonsHtml, rxHtml, replyHtml, snapshotHtml, callHtml, sysHtml, appCmdHtml, isCompactApp, canGroup, msgHtml, welcomeHtml, renderRow, renderAll });
 })();

@@ -16,10 +16,16 @@
     more: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg>',
     mic: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H8v2h8v-2h-3v-3.1A5 5 0 0 0 17 11Z"/></svg>',
     headphones: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h3v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h3a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9Z"/></svg>',
-    settings: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94a7.07 7.07 0 0 0 .05-.94 7.07 7.07 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.58.24-1.12.55-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.74 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.61.22l2.39-.96c.5.39 1.04.7 1.62.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.58-.24 1.12-.55 1.62-.94l2.39.96c.22.1.48 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z"/></svg>'
+    settings: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94a7.07 7.07 0 0 0 .05-.94 7.07 7.07 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.58.24-1.12.55-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.74 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.61.22l2.39-.96c.5.39 1.04.7 1.62.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.58-.24 1.12-.55 1.62-.94l2.39.96c.22.1.48 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6-1.41-1.41Z"/></svg>',
+    expand: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21 3h-7v2h3.59L11 11.59 12.41 13 19 6.41V10h2V3ZM3 21h7v-2H6.41L13 12.41 11.59 11 5 17.59V14H3v7Z"/></svg>',
+    close: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M18.3 5.71 12 12l6.3 6.29-1.42 1.42L10.59 13.4 4.3 19.71 2.88 18.3 9.17 12 2.88 5.71 4.3 4.29l6.29 6.3 6.29-6.3 1.42 1.42Z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6 19h4V5H6v14Zm8-14v14h4V5h-4Z"/></svg>',
+    playSm: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>',
+    music: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6v2Z"/></svg>'
   };
 
-  const S = { data: null, users: {}, msgs: [], byId: new Map(), files: {}, meta: {}, galleries: new Map(), search: [] };
+  const S = { data: null, users: {}, msgs: [], byId: new Map(), files: {}, meta: {}, galleries: new Map(), search: [], txtMap: new Map() };
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const escReg = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -32,7 +38,9 @@
   const fDay = new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   const validDate = ts => { const d = new Date(ts); return isNaN(d.getTime()) ? new Date(0) : d; };
+  const pad2 = n => String(n).padStart(2, '0');
   const timeTs = ts => fTime.format(validDate(ts));
+  const hdrTs = ts => { const d = validDate(ts); return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
   const fullTs = ts => fFull.format(validDate(ts));
   const dateTs = ts => fDate.format(validDate(ts));
   const dayTs = ts => fDay.format(validDate(ts));
@@ -80,8 +88,17 @@
   function nickOf(id) { const u = user(id); return u.display || u.username || 'unknown'; }
   function initial(u) { return ((u.display || u.username || '?').trim()[0] || '?').toUpperCase(); }
   function avatarInner(u) {
-    if (u.avatar) return '<img src="' + esc(u.avatar) + '" alt="" loading="lazy">';
-    return '<span class="av-fallback" style="background:' + (u.color || '#5865f2') + '">' + esc(initial(u)) + '</span>';
+    const inner = u.avatar
+      ? '<img src="' + esc(u.avatar) + '" alt="" loading="lazy">'
+      : '<span class="av-fallback" style="background:' + esc(u.color || '#5865f2') + '">' + esc(initial(u)) + '</span>';
+    return '<span class="av-wrap"><span class="av-clip">' + inner + '</span>' +
+      (u.deco ? '<img class="av-deco" src="' + esc(u.deco) + '" alt="" aria-hidden="true" loading="lazy">' : '') + '</span>';
+  }
+  function clanTag(u) {
+    if (!u || !u.tag) return '';
+    return '<span class="clan-tag" title="Тег гильдии">' +
+      (u.tag_icon ? '<img class="clan-badge" src="' + esc(u.tag_icon) + '" alt="" loading="lazy">' : '') +
+      esc(u.tag) + '</span>';
   }
 
   // ---------- markdown ----------
@@ -259,5 +276,5 @@
     return h;
   }
 
-  window.DC = { ICON, S, esc, escReg, $, timeTs, fullTs, dateTs, dayTs, shortTs, dayKey, validDate, plural, fmtDur, fmtSize, user, nickOf, initial, avatarInner, splitTrail, md, mdPlain, mdInline, snippet, searchSnippet, highlight };
+  window.DC = { ICON, S, esc, escReg, $, timeTs, hdrTs, fullTs, dateTs, dayTs, shortTs, dayKey, validDate, plural, fmtDur, fmtSize, user, nickOf, initial, avatarInner, clanTag, splitTrail, md, mdPlain, mdInline, snippet, searchSnippet, highlight };
 })();
